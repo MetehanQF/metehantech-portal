@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MetehanTech — Projects, Systems &amp; Experiments</title>
-  <meta name="description" content="MetehanTech is Metehan Öztürk's engineering hub: the portfolio, live self-hosted systems and every service under metehantech.com.">
+  <title>Metehan Öztürk — MetehanTech</title>
+  <meta name="description" content="Metehan Öztürk, Electrical &amp; Electronics Engineering student in İstanbul: who I am, what I am working on right now, and links to my portfolio, code and self-hosted services.">
   <meta name="author" content="Metehan Öztürk">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f8f7fb" media="(prefers-color-scheme: light)">
@@ -13,8 +13,8 @@
 
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://metehantech.com/">
-  <meta property="og:title" content="MetehanTech — Projects, Systems &amp; Experiments">
-  <meta property="og:description" content="The hub for Metehan Öztürk's work in electronics, embedded systems, automation and software.">
+  <meta property="og:title" content="Metehan Öztürk — MetehanTech">
+  <meta property="og:description" content="Who I am, what I am building right now, and where to find my work.">
   <meta property="og:image" content="https://metehantech.com/assets/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -52,9 +52,8 @@
       </a>
 
       <nav class="nav__links" id="nav-links" data-i18n-attr="aria-label:nav.primary" aria-label="Primary">
-        <a href="#systems" data-i18n="nav.systems">Systems</a>
-        <a href="#lab" data-i18n="nav.lab">Lab</a>
-        <a href="#about" data-i18n="nav.about">About</a>
+        <a href="#live" data-i18n="nav.live">Live</a>
+        <a href="#links" data-i18n="nav.links">Links</a>
         <a class="nav__out" data-site="portfolio" href="https://portfolio.metehantech.com/">
           <span data-i18n="nav.portfolio">Portfolio</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
@@ -78,115 +77,90 @@
   </header>
 
   <main id="main">
-    <!-- Hero -->
+    <!-- Hero: who I am, and a live "right now" card -->
     <section class="hero" id="top">
       <div class="container hero__grid">
         <div class="hero__text">
-          <p class="kicker" data-i18n="hero.eyebrow">MetehanTech Portal</p>
-          <h1 class="hero__title" data-i18n="hero.title">Everything I build, in one place.</h1>
-          <p class="hero__lead" data-i18n="hero.lead">MetehanTech is the hub for my work in electronics, embedded systems, automation and software — my portfolio, live systems and the services running on my own hardware.</p>
-          <div class="hero__cta">
-            <a class="btn btn--primary" data-site="portfolio" href="https://portfolio.metehantech.com/">
-              <span data-i18n="hero.ctaPortfolio">Open the portfolio</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-            </a>
-            <a class="btn" href="#systems">
-              <span data-i18n="hero.ctaSystems">Browse systems</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></svg>
-            </a>
+          <div class="hero__id">
+            <img class="avatar" src="assets/img/avatar.webp" alt="Metehan Öztürk" width="64" height="64">
+            <div>
+              <p class="eyebrow" data-i18n="hero.role">Electrical &amp; Electronics Engineering Student</p>
+              <p class="hero__loc">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                <span data-i18n="hero.location">İstanbul, Türkiye</span>
+              </p>
+            </div>
           </div>
-          <a class="pill" id="status-pill" href="#lab" data-state="checking">
-            <span class="pill__dot" aria-hidden="true"></span>
-            <span id="status-pill-text" data-i18n="status.checking">Checking lab status…</span>
+          <h1 class="hero__title" data-i18n="hero.title">Hi, I'm Metehan.</h1>
+          <p class="hero__lead" data-i18n="hero.lead">I study Electrical &amp; Electronics Engineering in İstanbul.</p>
+          <div class="hero__cta" id="hero-cta"></div>
+          <ul class="focus-list" id="focus-list"></ul>
+        </div>
+
+        <aside class="now-card" aria-labelledby="now-card-title">
+          <div class="now-card__bar">
+            <span class="now-card__live"><span class="pulse" aria-hidden="true"></span><span id="now-card-title" data-i18n="card.title">Right now</span></span>
+            <span class="now-card__clock" id="clock">—</span>
+          </div>
+          <dl class="now-card__rows" id="now-rows"></dl>
+          <a class="now-card__more" href="#live">
+            <span data-i18n="card.more">Full live feed</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></svg>
           </a>
-        </div>
-
-        <div class="hero__visual">
-          <figure class="map">
-            <figcaption class="map__bar">
-              <span data-i18n="map.title">System map</span>
-              <span class="map__live" id="map-live">—</span>
-            </figcaption>
-            <div id="map"></div>
-          </figure>
-        </div>
+        </aside>
       </div>
     </section>
 
-    <!-- Systems -->
-    <section class="section" id="systems">
+    <!-- Live feed -->
+    <section class="section section--alt" id="live">
       <div class="container">
         <div class="section__head">
-          <p class="kicker" data-i18n="systems.kicker">01 — Systems</p>
-          <h2 class="section__title" data-i18n="systems.title">Where to?</h2>
-          <p class="section__sub" data-i18n="systems.sub">Each one lives on its own subdomain.</p>
+          <p class="kicker" data-i18n="live.kicker">01 — Live</p>
+          <h2 class="section__title" data-i18n="live.title">What I'm up to</h2>
+          <p class="section__sub" data-i18n="live.sub">This section updates itself from GitHub and from my own servers.</p>
         </div>
-        <div class="groups" id="groups"></div>
-      </div>
-    </section>
-
-    <!-- Lab -->
-    <section class="section section--alt" id="lab">
-      <div class="container">
-        <div class="section__head">
-          <p class="kicker" data-i18n="lab.kicker">02 — Lab</p>
-          <h2 class="section__title" data-i18n="lab.title">What runs behind the scenes</h2>
-          <p class="section__sub" data-i18n="lab.sub">A Raspberry Pi 5 and an old PC run these services around the clock.</p>
-        </div>
-        <div class="lab">
+        <div class="live">
           <div class="panel">
-            <div class="readouts" id="readouts"></div>
-            <h3 class="panel__title" data-i18n="lab.services">Monitored services</h3>
-            <ul class="services" id="services"></ul>
-            <p class="panel__note" id="lab-note" hidden></p>
+            <h3 class="panel__title" data-i18n="feed.title">Latest on GitHub</h3>
+            <ol class="feed" id="feed"></ol>
+            <p class="panel__note" id="feed-note"></p>
           </div>
-          <div class="panel">
-            <h3 class="panel__title" data-i18n="lab.how">How it is wired</h3>
-            <ol class="flow" id="flow"></ol>
-            <h3 class="panel__title" data-i18n="lab.stack">Stack</h3>
-            <ul class="tags" id="stack"></ul>
-            <a class="btn panel__cta" data-site="status" href="https://status.metehantech.com/">
-              <span data-i18n="lab.openControl">Open Control Center</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- About -->
-    <section class="section" id="about">
-      <div class="container">
-        <div class="about">
-          <img class="avatar" src="assets/img/avatar.webp" alt="Metehan Öztürk" width="96" height="96">
-          <div class="about__body">
-            <p class="kicker" data-i18n="about.kicker">03 — About</p>
-            <h2 class="section__title" data-i18n="about.title">What is MetehanTech?</h2>
-            <p class="about__text" data-i18n="about.text">I'm Metehan Öztürk, an Electrical &amp; Electronics Engineering student in İstanbul.</p>
-            <ul class="focus-list" id="focus-list"></ul>
-            <div class="about__cta">
-              <a class="btn btn--primary" data-site="portfolio" href="https://portfolio.metehantech.com/">
-                <span data-i18n="hero.ctaPortfolio">Open the portfolio</span>
+          <div class="live__side">
+            <div class="panel">
+              <h3 class="panel__title" data-i18n="now.title">Working on</h3>
+              <ul class="now-list" id="now-list"></ul>
+            </div>
+            <div class="panel">
+              <h3 class="panel__title" data-i18n="lab.title">Lab status</h3>
+              <div class="readouts" id="readouts"></div>
+              <p class="panel__note" id="lab-note" hidden></p>
+              <a class="link panel__link" data-site="status" href="https://status.metehantech.com/">
+                <span data-i18n="lab.open">Open Control Center</span>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-              </a>
-              <a class="btn" id="contact-link" href="https://portfolio.metehantech.com/#contact">
-                <span data-i18n="about.contact">Get in touch</span>
               </a>
             </div>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- Links -->
+    <section class="section" id="links">
+      <div class="container">
+        <div class="section__head">
+          <p class="kicker" data-i18n="links.kicker">02 — Links</p>
+          <h2 class="section__title" data-i18n="links.title">Where to find me</h2>
+          <p class="section__sub" data-i18n="links.sub">My portfolio and profiles, and the sites I run on my own hardware.</p>
+        </div>
+        <div class="groups" id="groups"></div>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
     <div class="container footer__inner">
-      <p>© <span id="year">2026</span> MetehanTech · Metehan Öztürk</p>
-      <p>
-        <a href="https://status.metehantech.com/" data-i18n="footer.status">System status</a>
-        ·
-        <a href="https://github.com/MetehanQF/metehantech-portal" data-i18n="footer.source">Site source</a>
-      </p>
+      <p>© <span id="year">2026</span> Metehan Öztürk · MetehanTech</p>
+      <p><a href="https://github.com/MetehanQF/metehantech-portal" data-i18n="footer.source">Site source</a></p>
     </div>
   </footer>
 

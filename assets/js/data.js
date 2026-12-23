@@ -1,11 +1,39 @@
-/* All content of the portal. Text fields are either a plain string or { en, tr }. */
+/* All content of metehantech.com. Text fields are either a plain string or { en, tr }. */
 window.PORTAL = {
-  // Read live by the hero pill, the system map and the Lab section.
+  github: 'MetehanQF',
+  // Read live by the "Right now" card and the Lab status panel.
   statusApi: 'https://status.metehantech.com/api/status',
+  timeZone: 'Europe/Istanbul',
+
+  focus: {
+    en: ['Embedded systems', 'FPGA', 'Industrial automation', 'RF & microwave', 'Homelab'],
+    tr: ['Gömülü sistemler', 'FPGA', 'Endüstriyel otomasyon', 'RF ve mikrodalga', 'Homelab']
+  },
+
+  // Keep in step with the "Now" section of the portfolio.
+  now: [
+    {
+      title: { en: 'Graduation project — Application-Specific PLC', tr: 'Bitirme projesi — Uygulamaya Özel PLC' },
+      short: { en: 'Application-Specific PLC', tr: 'Uygulamaya Özel PLC' },
+      text: {
+        en: 'Design phase complete. Next: PCB manufacturing and assembly, and porting the firmware to the on-board STM32F103.',
+        tr: 'Tasarım aşaması tamamlandı. Sırada PCB üretimi ve montajı, ardından yazılımın karttaki STM32F103\'e taşınması var.'
+      },
+      url: 'https://github.com/MetehanQF/application-specific-plc'
+    },
+    {
+      title: { en: 'Prototype 02 — autonomous rover', tr: 'Prototip 02 — otonom rover' },
+      text: {
+        en: 'A four-wheel vehicle that keeps the STM32 and adds a Raspberry Pi 5, a camera and a LiDAR. Design finished, first hull test-printed.',
+        tr: 'STM32\'yi koruyup Raspberry Pi 5, kamera ve LiDAR ekleyen dört tekerli bir araç. Tasarım bitti, ilk gövdenin test baskısı alındı.'
+      },
+      url: 'https://github.com/MetehanQF/rc-car-stm32-fpga'
+    }
+  ],
 
   groups: [
-    { id: 'work', title: { en: 'Profile & work', tr: 'Profil ve işler' }, sites: ['portfolio', 'github', 'linkedin'] },
-    { id: 'hosted', title: { en: 'Self-hosted', tr: 'Kendi sunucumda' }, sites: ['status', 'clan', 'cloud'] }
+    { title: { en: 'Profile & work', tr: 'Profil ve işler' }, sites: ['portfolio', 'github', 'linkedin'] },
+    { title: { en: 'Running on my own hardware', tr: 'Kendi donanımımda çalışanlar' }, sites: ['status', 'clan', 'cloud'] }
   ],
 
   sites: {
@@ -14,14 +42,12 @@ window.PORTAL = {
       host: 'portfolio.metehantech.com',
       icon: 'user',
       kind: 'pages',
-      badge: 'cv',
       featured: true,
       title: { en: 'Portfolio', tr: 'Portfolyo' },
       desc: {
-        en: 'Engineering projects, software, skills and contact details — the address on my CV.',
-        tr: 'Mühendislik projelerim, yazılımlarım, yeteneklerim ve iletişim bilgilerim. CV\'mdeki adres burası.'
-      },
-      tags: ['STM32', 'FPGA', 'PLC · HMI', 'RF']
+        en: 'Engineering projects, software, skills and contact details.',
+        tr: 'Mühendislik projelerim, yazılımlarım, yeteneklerim ve iletişim bilgilerim.'
+      }
     },
     github: {
       url: 'https://github.com/MetehanQF',
@@ -30,10 +56,9 @@ window.PORTAL = {
       kind: 'external',
       title: 'GitHub',
       desc: {
-        en: 'Source code for every project, including this site.',
-        tr: 'Bu site dahil bütün projelerimin kaynak kodu.'
-      },
-      tags: ['Python', 'C', 'Verilog', 'JavaScript']
+        en: 'Source code, reports and schematics for every project.',
+        tr: 'Bütün projelerimin kaynak kodu, raporları ve şemaları.'
+      }
     },
     linkedin: {
       url: 'https://www.linkedin.com/in/metehan-%C3%B6zt%C3%BCrk/',
@@ -44,8 +69,7 @@ window.PORTAL = {
       desc: {
         en: 'Education, experience and professional updates.',
         tr: 'Eğitimim, deneyimlerim ve profesyonel paylaşımlarım.'
-      },
-      tags: []
+      }
     },
     status: {
       url: 'https://status.metehantech.com/',
@@ -54,10 +78,9 @@ window.PORTAL = {
       kind: 'hosted',
       title: 'Control Center',
       desc: {
-        en: 'Live health of my infrastructure: devices, services, seven-day history and incidents.',
-        tr: 'Altyapımın canlı durumu: cihazlar, servisler, yedi günlük geçmiş ve olaylar.'
-      },
-      tags: ['Flask', { en: 'Monitoring', tr: 'İzleme' }]
+        en: 'Live health of my servers and services, with history and incidents.',
+        tr: 'Sunucularımın ve servislerimin canlı durumu, geçmişi ve olayları.'
+      }
     },
     clan: {
       url: 'https://clan.metehantech.com/',
@@ -67,88 +90,92 @@ window.PORTAL = {
       service: 'MetehanTech Clan',
       title: 'Riverwatch',
       desc: {
-        en: 'River Race tracking and clan statistics for my Clash Royale clan, built on live game data.',
-        tr: 'Clash Royale klanım için nehir yarışı takibi ve klan istatistikleri; canlı oyun verisiyle çalışır.'
-      },
-      tags: ['Clash Royale API', { en: 'Live data', tr: 'Canlı veri' }]
+        en: 'River Race tracking and statistics for my Clash Royale clan.',
+        tr: 'Clash Royale klanım için nehir yarışı takibi ve istatistikler.'
+      }
     },
     cloud: {
       url: 'https://cloud.metehantech.com/',
       host: 'cloud.metehantech.com',
       icon: 'cloud',
       kind: 'hosted',
-      badge: 'private',
+      private: true,
       service: 'Personal Cloud',
       title: { en: 'Personal Cloud', tr: 'Kişisel Bulut' },
-      short: 'Cloud',
       desc: {
         en: 'My own Nextcloud for files and backups. Sign-in required.',
         tr: 'Dosyalarım ve yedeklerim için kendi Nextcloud sunucum. Giriş gerektirir.'
-      },
-      tags: ['Nextcloud', 'Docker']
+      }
     }
-  },
-
-  flow: [
-    {
-      en: 'Cloudflare DNS sends each subdomain to the place it runs.',
-      tr: 'Cloudflare DNS her alt alan adını çalıştığı yere yönlendirir.'
-    },
-    {
-      en: 'This portal and the portfolio are static sites on GitHub Pages.',
-      tr: 'Bu portal ve portfolyo GitHub Pages\'te statik site olarak yayınlanır.'
-    },
-    {
-      en: 'The other subdomains reach the Raspberry Pi through a Cloudflare Tunnel, so no ports are open at home.',
-      tr: 'Diğer alt alan adları Raspberry Pi\'ye Cloudflare Tunnel üzerinden ulaşır; evde dışarıya açık port yoktur.'
-    },
-    {
-      en: 'The Control Center checks every device and service and records each change.',
-      tr: 'Control Center her cihazı ve servisi kontrol eder, her durum değişikliğini kaydeder.'
-    }
-  ],
-
-  stack: ['Raspberry Pi 5', 'Cloudflare Tunnel', 'Docker', 'Nextcloud', 'AdGuard Home', 'Tailscale', 'Flask · Gunicorn', 'GitHub Pages'],
-
-  focus: {
-    en: ['Embedded systems', 'FPGA', 'Industrial automation', 'RF & microwave', 'Homelab', 'Software'],
-    tr: ['Gömülü sistemler', 'FPGA', 'Endüstriyel otomasyon', 'RF ve mikrodalga', 'Homelab', 'Yazılım']
   }
 };
 
 window.I18N = {
   en: {
-    'meta.title': 'MetehanTech — Projects, Systems & Experiments',
-    'meta.description': 'MetehanTech is Metehan Öztürk\'s engineering hub: the portfolio, live self-hosted systems and every service under metehantech.com.',
+    'meta.title': 'Metehan Öztürk — MetehanTech',
+    'meta.description': 'Metehan Öztürk, Electrical & Electronics Engineering student in İstanbul: who I am, what I am working on right now, and links to my portfolio, code and self-hosted services.',
     'skip': 'Skip to content',
     'nav.primary': 'Primary',
-    'nav.systems': 'Systems',
-    'nav.lab': 'Lab',
-    'nav.about': 'About',
+    'nav.live': 'Live',
+    'nav.links': 'Links',
     'nav.portfolio': 'Portfolio',
     'nav.menu': 'Menu',
     'lang.label': 'Language',
     'theme.toDark': 'Switch to dark theme',
     'theme.toLight': 'Switch to light theme',
 
-    'hero.eyebrow': 'MetehanTech Portal',
-    'hero.title': 'Everything I build, in one place.',
-    'hero.lead': 'MetehanTech is the hub for my work in electronics, embedded systems, automation and software — my portfolio, live systems and the services running on my own hardware.',
-    'hero.ctaPortfolio': 'Open the portfolio',
-    'hero.ctaSystems': 'Browse systems',
+    'hero.role': 'Electrical & Electronics Engineering Student',
+    'hero.location': 'İstanbul, Türkiye',
+    'hero.title': 'Hi, I\'m Metehan.',
+    'hero.lead': 'I build complete systems where hardware meets software: microcontroller firmware, FPGA logic, analog and RF circuits, and industrial control. I also run my own servers, and everything I make ends up here.',
+    'hero.portfolio': 'See my work',
+    'hero.contact': 'Contact',
 
-    'status.checking': 'Checking lab status…',
-    'status.ok': 'Lab online · {up}/{total} services',
-    'status.partial': 'Partial outage · {up}/{total} services',
-    'status.error': 'Lab status unavailable',
+    'card.title': 'Right now',
+    'card.time': 'Local time in İstanbul',
+    'card.working': 'Working on',
+    'card.commit': 'Latest commit',
+    'card.lab': 'Home lab',
+    'card.more': 'Full live feed',
+    'card.loading': 'Loading…',
+    'card.none': 'Unavailable',
 
-    'map.title': 'System map',
-    'map.work': 'Profile & work',
-    'map.hosted': 'Self-hosted',
+    'live.kicker': '01 — Live',
+    'live.title': 'What I\'m up to',
+    'live.sub': 'This section updates itself from GitHub and from my own servers.',
 
-    'systems.kicker': '01 — Systems',
-    'systems.title': 'Where to?',
-    'systems.sub': 'Each one lives on its own subdomain. The portfolio runs on GitHub Pages; the rest run on my own hardware.',
+    'feed.title': 'Latest on GitHub',
+    'feed.loading': 'Loading activity from GitHub…',
+    'feed.error': 'GitHub activity could not be loaded right now.',
+    'feed.empty': 'No public activity in the last few weeks.',
+    'feed.all': 'All activity on GitHub',
+    'feed.push': 'Pushed {n} commits',
+    'feed.pushOne': 'Pushed a commit',
+    'feed.branch': 'Created branch {ref}',
+    'feed.tag': 'Tagged {ref}',
+    'feed.fork': 'Forked to work on it',
+    'feed.forkOf': 'Fork of {repo}',
+    'feed.update': 'Updated the repository',
+    'feed.star': 'Starred',
+    'feed.release': 'Published release {ref}',
+    'feed.public': 'Made the repository public',
+
+    'now.title': 'Working on',
+
+    'lab.title': 'Home lab',
+    'lab.devices': 'Devices online',
+    'lab.services': 'Services up',
+    'lab.uptime': 'Pi uptime',
+    'lab.updated': 'Updated',
+    'lab.ok': '{up}/{total} services online',
+    'lab.partial': '{up}/{total} services · outage',
+    'lab.open': 'Open Control Center',
+    'lab.error': 'Live data is unavailable right now. The Control Center has the full picture.',
+    'lab.loading': 'Loading live data…',
+
+    'links.kicker': '02 — Links',
+    'links.title': 'Where to find me',
+    'links.sub': 'My portfolio and profiles, and the sites I run on my own hardware.',
 
     'state.live': 'Live',
     'state.down': 'Down',
@@ -156,71 +183,78 @@ window.I18N = {
     'state.unknown': 'Status unknown',
     'kind.pages': 'GitHub Pages',
     'kind.external': 'External',
-    'badge.cv': 'On my CV',
     'badge.private': 'Private',
-    'card.open': 'Open',
-    'card.signIn': 'Sign in',
+    'site.open': 'Open',
+    'site.signIn': 'Sign in',
 
-    'lab.kicker': '02 — Lab',
-    'lab.title': 'What runs behind the scenes',
-    'lab.sub': 'A Raspberry Pi 5 and an old PC run these services around the clock. The numbers below are live.',
-    'lab.devices': 'Devices online',
-    'lab.services': 'Monitored services',
-    'lab.servicesUp': 'Services up',
-    'lab.uptime': 'Pi uptime',
-    'lab.updated': 'Updated',
-    'lab.how': 'How it is wired',
-    'lab.stack': 'Stack',
-    'lab.openControl': 'Open Control Center',
-    'lab.error': 'Live data is unavailable right now. The Control Center has the full picture.',
-    'lab.loading': 'Loading live data…',
-
-    'ago.now': 'just now',
-    'ago.s': '{n} s ago',
-    'ago.m': '{n} min ago',
-    'ago.h': '{n} h ago',
-
-    'about.kicker': '03 — About',
-    'about.title': 'What is MetehanTech?',
-    'about.text': 'I\'m Metehan Öztürk, an Electrical & Electronics Engineering student in İstanbul. I design hardware, write firmware and run my own servers. MetehanTech is where all of it comes together — finished projects, experiments in progress and the systems that keep them running.',
-    'about.contact': 'Get in touch',
-
-    'footer.status': 'System status',
     'footer.source': 'Site source'
   },
 
   tr: {
-    'meta.title': 'MetehanTech — Projeler, Sistemler ve Deneyler',
-    'meta.description': 'MetehanTech, Metehan Öztürk\'ün mühendislik merkezi: portfolyo, canlı çalışan kendi sistemleri ve metehantech.com altındaki bütün servisler.',
+    'meta.title': 'Metehan Öztürk — MetehanTech',
+    'meta.description': 'Metehan Öztürk, İstanbul\'da elektrik-elektronik mühendisliği öğrencisi: kim olduğum, şu an ne üzerinde çalıştığım ve portfolyoma, koduma ve kendi servislerime giden linkler.',
     'skip': 'İçeriğe geç',
     'nav.primary': 'Ana menü',
-    'nav.systems': 'Sistemler',
-    'nav.lab': 'Lab',
-    'nav.about': 'Hakkında',
+    'nav.live': 'Canlı',
+    'nav.links': 'Linkler',
     'nav.portfolio': 'Portfolyo',
     'nav.menu': 'Menü',
     'lang.label': 'Dil',
     'theme.toDark': 'Koyu temaya geç',
     'theme.toLight': 'Açık temaya geç',
 
-    'hero.eyebrow': 'MetehanTech Portal',
-    'hero.title': 'İnşa ettiğim her şey, tek bir yerde.',
-    'hero.lead': 'MetehanTech; elektronik, gömülü sistemler, otomasyon ve yazılım çalışmalarımın merkezi. Portfolyom, canlı sistemlerim ve kendi donanımımda çalışan servislerim burada.',
-    'hero.ctaPortfolio': 'Portfolyoyu aç',
-    'hero.ctaSystems': 'Sistemlere göz at',
+    'hero.role': 'Elektrik-Elektronik Mühendisliği Öğrencisi',
+    'hero.location': 'İstanbul, Türkiye',
+    'hero.title': 'Merhaba, ben Metehan.',
+    'hero.lead': 'Donanımla yazılımın buluştuğu noktada eksiksiz sistemler kuruyorum: mikrodenetleyici yazılımı, FPGA mantığı, analog ve RF devreler, endüstriyel kontrol. Kendi sunucularımı da yönetiyorum; yaptığım her şey burada.',
+    'hero.portfolio': 'Çalışmalarımı gör',
+    'hero.contact': 'İletişim',
 
-    'status.checking': 'Lab durumu kontrol ediliyor…',
-    'status.ok': 'Lab çevrimiçi · {up}/{total} servis',
-    'status.partial': 'Kısmi kesinti · {up}/{total} servis',
-    'status.error': 'Lab durumu alınamadı',
+    'card.title': 'Şu an',
+    'card.time': 'İstanbul\'da saat',
+    'card.working': 'Üzerinde çalıştığım',
+    'card.commit': 'Son commit',
+    'card.lab': 'Ev laboratuvarı',
+    'card.more': 'Canlı akışın tamamı',
+    'card.loading': 'Yükleniyor…',
+    'card.none': 'Alınamadı',
 
-    'map.title': 'Sistem haritası',
-    'map.work': 'Profil ve işler',
-    'map.hosted': 'Kendi sunucumda',
+    'live.kicker': '01 — Canlı',
+    'live.title': 'Neler yapıyorum?',
+    'live.sub': 'Bu bölüm kendini GitHub\'dan ve kendi sunucularımdan güncelliyor.',
 
-    'systems.kicker': '01 — Sistemler',
-    'systems.title': 'Nereye gitmek istersin?',
-    'systems.sub': 'Her biri kendi alt alan adında çalışıyor. Portfolyo GitHub Pages\'te, diğerleri kendi donanımımda.',
+    'feed.title': 'GitHub\'da son çalışmalar',
+    'feed.loading': 'GitHub etkinliği yükleniyor…',
+    'feed.error': 'GitHub etkinliği şu an yüklenemedi.',
+    'feed.empty': 'Son haftalarda herkese açık etkinlik yok.',
+    'feed.all': 'GitHub\'daki tüm etkinlik',
+    'feed.push': '{n} commit gönderildi',
+    'feed.pushOne': 'Bir commit gönderildi',
+    'feed.branch': '{ref} dalı oluşturuldu',
+    'feed.tag': '{ref} etiketlendi',
+    'feed.fork': 'Üzerinde çalışmak için forklandı',
+    'feed.forkOf': '{repo} deposunun forku',
+    'feed.update': 'Depo güncellendi',
+    'feed.star': 'Yıldızlandı',
+    'feed.release': '{ref} sürümü yayınlandı',
+    'feed.public': 'Depo herkese açıldı',
+
+    'now.title': 'Üzerinde çalıştıklarım',
+
+    'lab.title': 'Ev laboratuvarı',
+    'lab.devices': 'Çevrimiçi cihaz',
+    'lab.services': 'Çalışan servis',
+    'lab.uptime': 'Pi çalışma süresi',
+    'lab.updated': 'Güncellendi',
+    'lab.ok': '{up}/{total} servis çevrimiçi',
+    'lab.partial': '{up}/{total} servis · kesinti',
+    'lab.open': 'Control Center\'ı aç',
+    'lab.error': 'Canlı veriye şu an ulaşılamıyor. Ayrıntılar Control Center\'da.',
+    'lab.loading': 'Canlı veri yükleniyor…',
+
+    'links.kicker': '02 — Linkler',
+    'links.title': 'Beni nerede bulabilirsin?',
+    'links.sub': 'Portfolyom ve profillerim, bir de kendi donanımımda çalıştırdığım siteler.',
 
     'state.live': 'Canlı',
     'state.down': 'Kesinti',
@@ -228,36 +262,10 @@ window.I18N = {
     'state.unknown': 'Durum bilinmiyor',
     'kind.pages': 'GitHub Pages',
     'kind.external': 'Harici',
-    'badge.cv': 'CV\'mde',
     'badge.private': 'Özel',
-    'card.open': 'Aç',
-    'card.signIn': 'Giriş yap',
+    'site.open': 'Aç',
+    'site.signIn': 'Giriş yap',
 
-    'lab.kicker': '02 — Lab',
-    'lab.title': 'Arka planda neler çalışıyor?',
-    'lab.sub': 'Bir Raspberry Pi 5 ve eski bir PC bu servisleri 7/24 çalıştırıyor. Aşağıdaki değerler canlı.',
-    'lab.devices': 'Çevrimiçi cihaz',
-    'lab.services': 'İzlenen servisler',
-    'lab.servicesUp': 'Çalışan servis',
-    'lab.uptime': 'Pi çalışma süresi',
-    'lab.updated': 'Güncellendi',
-    'lab.how': 'Nasıl bağlı?',
-    'lab.stack': 'Kullandıklarım',
-    'lab.openControl': 'Control Center\'ı aç',
-    'lab.error': 'Canlı veriye şu an ulaşılamıyor. Ayrıntılar Control Center\'da.',
-    'lab.loading': 'Canlı veri yükleniyor…',
-
-    'ago.now': 'az önce',
-    'ago.s': '{n} sn önce',
-    'ago.m': '{n} dk önce',
-    'ago.h': '{n} sa önce',
-
-    'about.kicker': '03 — Hakkında',
-    'about.title': 'MetehanTech nedir?',
-    'about.text': 'Ben Metehan Öztürk; İstanbul\'da elektrik-elektronik mühendisliği öğrencisiyim. Donanım tasarlıyor, gömülü yazılım yazıyor ve kendi sunucularımı yönetiyorum. MetehanTech bunların hepsinin bir araya geldiği yer: tamamlanan projeler, süren deneyler ve hepsini ayakta tutan sistemler.',
-    'about.contact': 'İletişime geç',
-
-    'footer.status': 'Sistem durumu',
     'footer.source': 'Sitenin kaynağı'
   }
 };

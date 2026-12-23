@@ -1,7 +1,7 @@
 # metehantech-portal
 
-The front page of **https://metehantech.com**: the MetehanTech portal that links to every site and
-service under the domain. The portfolio itself lives at https://portfolio.metehantech.com
+The front page of **https://metehantech.com**: who I am, what I am working on right now, and links
+to everything else. The portfolio itself lives at https://portfolio.metehantech.com
 ([MetehanQF.github.io](https://github.com/MetehanQF/MetehanQF.github.io)).
 
 Plain HTML, CSS and JavaScript with no build step, served by GitHub Pages.
@@ -11,8 +11,8 @@ English and Turkish, light and dark theme.
 
 ```
 index.html            page skeleton
-assets/js/data.js     all content: sites, lab text, translations (EN + TR)
-assets/js/main.js     rendering, system map, live status, language and theme switching
+assets/js/data.js     all content: links, "working on", translations (EN + TR)
+assets/js/main.js     rendering, GitHub feed, live status, language and theme switching
 assets/css/style.css  design (tokens shared with the portfolio)
 assets/css/fonts.css  self-hosted fonts (Inter, Space Grotesk, JetBrains Mono — SIL OFL 1.1)
 assets/img/           logo, avatar, social preview
@@ -22,19 +22,18 @@ assets/img/           logo, avatar, social preview
 
 Everything visible on the page lives in [`assets/js/data.js`](assets/js/data.js).
 
-- **Add or change a site:** edit its entry in `sites` and list its id in one of the `groups`.
-  Each group is one row of cards and one column of the system map, which has room for three sites
-  per column.
-- **Self-hosted sites** (`kind: 'hosted'`) show a live state. `service` names the entry in the
-  Control Center's service list that the card follows; without it the card follows the Control
-  Center itself.
+- **Working on:** the `now` list. The first entry also appears in the "Right now" card.
+- **Links:** edit an entry in `sites` and list its id in one of the `groups`. Self-hosted sites
+  (`kind: 'hosted'`) show a live state; `service` names the Control Center service the card follows.
 
-## Live status
+## Live data
 
-The hero pill, the map dots and the Lab section read `https://status.metehantech.com/api/status`
-once a minute. Browsers allow that cross-origin read only when the response carries
-`Access-Control-Allow-Origin: https://metehantech.com`. Without the header the page still works
-and shows "Status unknown".
+- **GitHub feed:** public events of the `github` account, one line per repository with its latest
+  commit message. The browser calls the GitHub API directly (60 unauthenticated calls an hour per
+  visitor), keeps the event list for ten minutes per tab and keeps commit messages for good.
+- **Home lab:** `https://status.metehantech.com/api/status`, read once a minute. Browsers allow
+  that cross-origin read only when the response carries
+  `Access-Control-Allow-Origin: https://metehantech.com`. Without it the page shows "Unavailable".
 
 ## Local preview
 
@@ -43,4 +42,4 @@ python3 -m http.server 8000
 ```
 
 Then open http://localhost:8000. The live status needs the header above, so a local preview shows
-"Status unknown".
+"Unavailable" for the home lab.

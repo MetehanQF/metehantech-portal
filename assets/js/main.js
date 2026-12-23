@@ -69,6 +69,28 @@
     }
   }
 
+  /* ------------------------------------------------------------- formatting */
+  const locale = () => (lang === 'tr' ? 'tr-TR' : 'en-GB');
+
+  function ago(ms) {
+    const sec = (ms - Date.now()) / 1000;
+    const abs = Math.abs(sec);
+    const rtf = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' });
+    if (abs < 60) return rtf.format(Math.round(sec), 'second');
+    if (abs < 3600) return rtf.format(Math.round(sec / 60), 'minute');
+    if (abs < 86400) return rtf.format(Math.round(sec / 3600), 'hour');
+    if (abs < 7 * 86400) return rtf.format(Math.round(sec / 86400), 'day');
+    if (abs < 30 * 86400) return rtf.format(Math.round(sec / (7 * 86400)), 'week');
+    if (abs < 365 * 86400) return rtf.format(Math.round(sec / (30 * 86400)), 'month');
+    return rtf.format(Math.round(sec / (365 * 86400)), 'year');
+  }
+
+  const clock = (ms, opts) => new Date(ms).toLocaleTimeString(locale(), Object.assign({ hour: '2-digit', minute: '2-digit' }, opts));
+
+  // The API reports uptime as "1d 5h"; Turkish uses g (gün), sa (saat) and dk (dakika).
+  const localUptime = (u) => (lang !== 'tr' ? String(u) : String(u)
+    .replace(/(\d+)\s*d\b/g, '$1g').replace(/(\d+)\s*h\b/g, '$1sa').replace(/(\d+)\s*m\b/g, '$1dk'));
+
   /* ------------------------------------------------------------ static text */
   function applyStatic() {
     root.lang = lang;
@@ -88,23 +110,31 @@
       const site = D.sites[a.dataset.site];
       if (site) a.href = site.url;
     });
-
-    $('#focus-list').innerHTML = L(D.focus).map((f) => `<li>${esc(f)}</li>`).join('');
     syncThemeUi();
   }
 
-  /* ------------------------------------------------------------ live status */
-  // state: 'checking' until the first answer, then 'ok' or 'error'.
-  const live = { state: 'checking', data: null };
+  function renderHero() {
+    const s = D.sites;
+    $('#hero-cta').innerHTML = `
+      <a class="btn btn--primary" href="${esc(s.portfolio.url)}">${esc(t('hero.portfolio'))}${ICONS.arrow}</a>
+      <a class="btn" href="${esc(s.portfolio.url)}#contact">${esc(t('hero.contact'))}</a>
+      <a class="btn btn--icon" href="${esc(s.github.url)}" ${ext} aria-label="GitHub">${ICONS.github}</a>
+      <a class="btn btn--icon" href="${esc(s.linkedin.url)}" ${ext} aria-label="LinkedIn">${ICONS.linkedin}</a>`;
+    $('#focus-list').innerHTML = L(D.focus).map((f) => `<li>${esc(f)}</li>`).join('');
+  }
 
-  function summary() {
-    const d = live.data;
+  /* ------------------------------------------------------------ lab status */
+  // state: 'checking' until the first answer, then 'ok' or 'error'.
+  const lab = { state: 'checking', data: null };
+
+  function labSummary() {
+    const d = lab.data;
     if (!d) return null;
     const services = Array.isArray(d.services) ? d.services : [];
     const devices = Array.isArray(d.devices) ? d.devices : [];
     return {
       services,
-      up: services.filter((s) => s.operational).length,
+      up: services.filter((x) => x.operational).length,
       total: services.length,
       devUp: devices.filter((x) => x.online).length,
       devTotal: devices.length,
@@ -113,172 +143,288 @@
     };
   }
 
-  // Overall level for the pill and the map: 'checking', 'ok', 'partial' or 'error'.
-  function level() {
-    if (live.state !== 'ok') return live.state;
-    const s = summary();
+  // 'checking', 'ok', 'partial' or 'error'.
+  function labLevel() {
+    if (lab.state !== 'ok') return lab.state;
+    const s = labSummary();
     return s.total && s.up < s.total ? 'partial' : 'ok';
   }
 
   // Card state of a self-hosted site: 'live', 'down', 'checking' or 'unknown'.
   function siteState(site) {
-    if (live.state === 'checking') return 'checking';
-    if (live.state !== 'ok') return 'unknown';
+    if (lab.state === 'checking') return 'checking';
+    if (lab.state !== 'ok') return 'unknown';
     if (!site.service) return 'live'; // the Control Center itself answered
-    const svc = summary().services.find((s) => s.name === site.service);
+    const svc = labSummary().services.find((x) => x.name === site.service);
     if (!svc) return 'unknown';
     return svc.operational ? 'live' : 'down';
   }
 
-  // The API reports uptime as "1d 5h"; Turkish uses g (gün), sa (saat) and dk (dakika).
-  const localUptime = (u) => (lang !== 'tr' ? String(u) : String(u)
-    .replace(/(\d+)\s*d\b/g, '$1g').replace(/(\d+)\s*h\b/g, '$1sa').replace(/(\d+)\s*m\b/g, '$1dk'));
+  function labLine() {
+    const s = labSummary();
+    const lv = labLevel();
+    if (!s) return t(lv === 'checking' ? 'card.loading' : 'card.none');
+    return fill(t(lv === 'partial' ? 'lab.partial' : 'lab.ok'), { up: s.up, total: s.total });
+  }
 
-  const clock = (ms) => new Date(ms).toLocaleTimeString(lang === 'tr' ? 'tr-TR' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
-
-  function renderLive() {
-    const s = summary();
-    const lv = level();
-
-    const pill = $('#status-pill');
-    pill.dataset.state = lv;
-    $('#status-pill-text').textContent = s
-      ? fill(t(lv === 'partial' ? 'status.partial' : 'status.ok'), { up: s.up, total: s.total })
-      : t(lv === 'checking' ? 'status.checking' : 'status.error');
-
-    const mapLive = $('#map-live');
-    mapLive.dataset.state = lv;
-    mapLive.textContent = s ? `${s.up}/${s.total}` : (lv === 'checking' ? '…' : '—');
-
-    $$('[data-dot]').forEach((c) => c.setAttribute('data-state', siteState(D.sites[c.dataset.dot])));
-    $$('[data-state-for]').forEach((el) => {
-      const st = siteState(D.sites[el.dataset.stateFor]);
-      el.dataset.state = st;
-      el.textContent = t(`state.${st}`);
-    });
-
+  function renderLab() {
+    const s = labSummary();
     const dash = '—';
     const readouts = [
       ['lab.devices', s ? `${s.devUp}/${s.devTotal}` : dash],
-      ['lab.servicesUp', s ? `${s.up}/${s.total}` : dash],
+      ['lab.services', s ? `${s.up}/${s.total}` : dash],
       ['lab.uptime', s && s.primary && s.primary.uptime ? localUptime(s.primary.uptime) : dash],
       ['lab.updated', s && s.updated ? clock(s.updated) : dash]
     ];
     $('#readouts').innerHTML = readouts.map(([key, value]) => `
       <div class="readout"><span>${esc(t(key))}</span><strong>${esc(value)}</strong></div>`).join('');
-
-    $('#services').innerHTML = s
-      ? s.services.map((x) => `<li data-state="${x.operational ? 'live' : 'down'}">${esc(x.name)}</li>`).join('')
-      : '';
     const note = $('#lab-note');
     note.hidden = Boolean(s);
-    note.textContent = s ? '' : t(lv === 'checking' ? 'lab.loading' : 'lab.error');
+    note.textContent = s ? '' : t(lab.state === 'checking' ? 'lab.loading' : 'lab.error');
+
+    $$('[data-state-for]').forEach((el) => {
+      const st = siteState(D.sites[el.dataset.stateFor]);
+      el.dataset.state = st;
+      el.textContent = t(`state.${st}`);
+    });
+    renderCard();
   }
 
-  async function loadStatus() {
+  async function getJson(url, timeout) {
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-    const timer = ctrl && setTimeout(() => ctrl.abort(), 8000);
+    const timer = ctrl && setTimeout(() => ctrl.abort(), timeout || 8000);
     try {
-      const res = await fetch(D.statusApi, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+      const res = await fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (!data || !Array.isArray(data.services)) throw new Error('unexpected payload');
-      live.state = 'ok';
-      live.data = data;
-    } catch (e) {
-      // A failed refresh keeps the last good reading; its "Updated" time shows its age.
-      if (!live.data) live.state = 'error';
+      return await res.json();
     } finally {
       clearTimeout(timer);
     }
-    renderLive();
   }
 
-  /* -------------------------------------------------------------- system map */
-  const MAP = {
-    w: 560, h: 396, nodeW: 172, nodeH: 52, rows: [40, 172, 304],
-    leftX: 4, rightX: 384,
-    hub: { x: 225, y: 128, w: 110, h: 140 },
-    pins: [158, 198, 238]
-  };
-
-  // From a hub pin to the middle of a node: out of the pin, a 45° bend, the vertical run, another bend, in.
-  function tracePath(side, i) {
-    const pin = MAP.pins[i];
-    const cy = MAP.rows[i] + MAP.nodeH / 2;
-    const s = side === 'left' ? -1 : 1;
-    const x0 = side === 'left' ? MAP.hub.x : MAP.hub.x + MAP.hub.w;
-    const x1 = side === 'left' ? MAP.leftX + MAP.nodeW : MAP.rightX;
-    if (pin === cy) return `M${x0} ${pin}H${x1}`;
-    const dy = cy > pin ? 1 : -1;
-    const a = x0 + s * 19;
-    const b = a + s * 8;
-    const c = b + s * 8;
-    return `M${x0} ${pin}H${a}L${b} ${pin + dy * 8}V${cy - dy * 8}L${c} ${cy}H${x1}`;
-  }
-
-  function mapNode(id, side, i) {
-    const site = D.sites[id];
-    const x = side === 'left' ? MAP.leftX : MAP.rightX;
-    const y = MAP.rows[i];
-    const path = tracePath(side, i);
-    const icon = (ICONS[site.icon] || '').replace('<svg', `<svg x="${x + 13}" y="${y + 14}" width="24" height="24"`);
-    // A negative begin starts every signal mid-flight, so none waits at the SVG origin.
-    const phase = (i * 0.5 + (side === 'left' ? 0 : 0.25)).toFixed(2);
-    const dot = site.kind === 'hosted'
-      ? `<circle class="map__dot" data-dot="${id}" cx="${x + MAP.nodeW - 13}" cy="${y + 13}" r="4"/>`
-      : '';
-    return `
-      <a class="map__node" href="${esc(site.url)}" tabindex="-1"${site.kind === 'external' ? ` ${ext}` : ''}>
-        <path class="map__trace" d="${path}"/>
-        <circle class="map__signal" r="2.6">
-          <animateMotion dur="2.8s" begin="-${phase}s" repeatCount="indefinite" path="${path}"/>
-        </circle>
-        <circle class="map__pad" cx="${side === 'left' ? x + MAP.nodeW : x}" cy="${y + MAP.nodeH / 2}" r="3.2"/>
-        <rect class="map__box" x="${x}" y="${y}" width="${MAP.nodeW}" height="${MAP.nodeH}" rx="12"/>
-        <g class="map__icon">${icon}</g>
-        <text class="map__name" x="${x + 46}" y="${y + 31}">${esc(L(site.short || site.title))}</text>
-        ${dot}
-      </a>`;
-  }
-
-  function renderMap() {
-    const { w, h, hub } = MAP;
-    const [left, right] = D.groups;
-    const pins = [];
-    for (let x = hub.x + 13; x < hub.x + hub.w; x += 17) {
-      pins.push(`M${x} ${hub.y}v-8M${x} ${hub.y + hub.h}v8`);
+  async function loadLab() {
+    try {
+      const data = await getJson(D.statusApi);
+      if (!data || !Array.isArray(data.services)) throw new Error('unexpected payload');
+      lab.state = 'ok';
+      lab.data = data;
+    } catch (e) {
+      // A failed refresh keeps the last good reading; its "Updated" time shows its age.
+      if (!lab.data) lab.state = 'error';
     }
-    MAP.pins.forEach((y) => pins.push(`M${hub.x} ${y}h-6M${hub.x + hub.w} ${y}h6`));
-    const cx = hub.x + hub.w / 2;
-
-    $('#map').innerHTML = `
-      <svg class="map__svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(t('map.title'))}">
-        <text class="map__caption" x="${MAP.leftX}" y="22">${esc(L(left.title))}</text>
-        <text class="map__caption" x="${MAP.rightX + MAP.nodeW}" y="22" text-anchor="end">${esc(L(right.title))}</text>
-        ${left.sites.map((id, i) => mapNode(id, 'left', i)).join('')}
-        ${right.sites.map((id, i) => mapNode(id, 'right', i)).join('')}
-        <path class="map__pins" d="${pins.join('')}"/>
-        <rect class="map__chip" x="${hub.x}" y="${hub.y}" width="${hub.w}" height="${hub.h}" rx="10"/>
-        <circle class="map__pin1" cx="${hub.x + 11}" cy="${hub.y + 11}" r="2.5"/>
-        <text class="map__chip-sub" x="${cx}" y="${hub.y + 58}" text-anchor="middle">MT-01</text>
-        <text class="map__chip-name" x="${cx}" y="${hub.y + 78}" text-anchor="middle">METEHANTECH</text>
-        <text class="map__chip-host" x="${cx}" y="${hub.y + 96}" text-anchor="middle">metehantech.com</text>
-      </svg>`;
+    renderLab();
   }
 
-  /* ------------------------------------------------------------------ sites */
+  /* ---------------------------------------------------------- GitHub feed */
+  // Unauthenticated GitHub API calls are limited to 60 an hour per visitor, so the event list is
+  // kept for ten minutes per tab and commit messages (fixed for a given SHA) are kept for good.
+  const GH_API = 'https://api.github.com';
+  const gh = { state: 'checking', items: [] };
+
+  const session = {
+    get(key) { try { return JSON.parse(sessionStorage.getItem(key)); } catch (e) { return null; } },
+    set(key, value) { try { sessionStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* unavailable */ } }
+  };
+  const commitCache = (() => {
+    let map = {};
+    try { map = JSON.parse(store.get('gh-commits')) || {}; } catch (e) { map = {}; }
+    return {
+      get: (sha) => map[sha],
+      set(sha, msg) {
+        map[sha] = msg;
+        const keys = Object.keys(map);
+        if (keys.length > 60) keys.slice(0, keys.length - 60).forEach((k) => delete map[k]);
+        store.set('gh-commits', JSON.stringify(map));
+      }
+    };
+  })();
+
+  // One line per repository, newest first. The line shows the most telling thing that happened
+  // there: the latest commit message if there was a push, otherwise a release, a tag, a branch,
+  // the fork itself, or a plain "updated".
+  const RANK = { push: 6, release: 5, tag: 4, branch: 3, public: 2, fork: 1, update: 0 };
+
+  function toItems(events) {
+    const me = D.github.toLowerCase();
+    const repos = new Map();
+    events
+      .slice()
+      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+      .forEach((e) => {
+        const p = e.payload || {};
+        let repo = e.repo && e.repo.name;
+        if (!repo) return;
+        const ev = { at: Date.parse(e.created_at), url: `https://github.com/${repo}` };
+        if (e.type === 'PushEvent') {
+          const commits = Array.isArray(p.commits) ? p.commits : [];
+          ev.kind = 'push';
+          ev.n = p.distinct_size || p.size || commits.length || 0;
+          ev.sha = p.head || (commits.length ? commits[commits.length - 1].sha : null);
+          ev.msg = commits.length ? commits[commits.length - 1].message : null;
+          if (ev.sha) ev.url = `https://github.com/${repo}/commit/${ev.sha}`;
+        } else if (e.type === 'CreateEvent') {
+          // The default branch appearing says nothing beyond "something happened here".
+          const isDefault = p.ref_type === 'repository' || (p.ref_type === 'branch' && p.ref === p.master_branch);
+          ev.kind = isDefault ? 'update' : p.ref_type === 'tag' ? 'tag' : 'branch';
+          ev.ref = p.ref;
+          ev.desc = p.description || null;
+        } else if (e.type === 'ForkEvent' && p.forkee) {
+          ev.kind = 'fork';
+          ev.from = repo;
+          repo = p.forkee.full_name || repo;
+          ev.url = p.forkee.html_url || `https://github.com/${repo}`;
+        } else if (e.type === 'ReleaseEvent' && p.release) {
+          ev.kind = 'release';
+          ev.ref = p.release.tag_name;
+          ev.url = p.release.html_url || ev.url;
+        } else if (e.type === 'PublicEvent') {
+          ev.kind = 'public';
+        } else {
+          return;
+        }
+        if (!repo.toLowerCase().startsWith(`${me}/`)) return;
+
+        let item = repos.get(repo);
+        if (!item) {
+          item = { repo, at: ev.at, ev: null, from: null, desc: null };
+          repos.set(repo, item);
+        }
+        if (ev.from) item.from = ev.from;
+        if (ev.desc && !item.desc) item.desc = ev.desc;
+        // Events arrive newest first, so the first one of the best kind wins.
+        if (!item.ev || RANK[ev.kind] > RANK[item.ev.kind]) item.ev = ev;
+      });
+    return Array.from(repos.values()).slice(0, 6).map((x) => Object.assign({}, x.ev, {
+      repo: x.repo, at: x.at, from: x.from, desc: x.desc, own: true
+    }));
+  }
+
+  async function loadFeed() {
+    const cached = session.get('gh-events');
+    let events = cached && Date.now() - cached.at < 600000 ? cached.events : null;
+    try {
+      if (!events) {
+        events = await getJson(`${GH_API}/users/${encodeURIComponent(D.github)}/events/public?per_page=40`, 10000);
+        if (!Array.isArray(events)) throw new Error('unexpected payload');
+        session.set('gh-events', { at: Date.now(), events });
+      }
+      gh.items = toItems(events);
+      gh.state = 'ok';
+    } catch (e) {
+      gh.state = 'error';
+    }
+    renderFeed();
+    renderCard();
+    if (gh.state === 'ok') loadMessages();
+  }
+
+  // The events API no longer lists commits in a push, so each message comes from the commit itself.
+  async function loadMessages() {
+    const pending = gh.items.filter((x) => x.kind === 'push' && !x.msg && x.sha);
+    pending.forEach((x) => { x.msg = commitCache.get(x.sha) || null; });
+    renderFeed();
+    renderCard();
+    await Promise.all(pending.filter((x) => !x.msg).map(async (x) => {
+      try {
+        const c = await getJson(`${GH_API}/repos/${x.repo}/commits/${x.sha}`, 10000);
+        if (c && c.commit && c.commit.message) {
+          x.msg = c.commit.message;
+          commitCache.set(x.sha, x.msg);
+        }
+      } catch (e) { /* keep the generic line */ }
+    }));
+    renderFeed();
+    renderCard();
+  }
+
+  const repoName = (item) => (item.own ? item.repo.split('/')[1] : item.repo);
+
+  function itemText(x) {
+    if (x.kind === 'push') {
+      if (x.msg) return x.msg.split('\n')[0];
+      return x.n > 1 ? fill(t('feed.push'), { n: x.n }) : t('feed.pushOne');
+    }
+    return fill(t(`feed.${x.kind}`), { ref: x.ref || '' });
+  }
+
+  const FEED_ICONS = {
+    push: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M3 12h5.5M15.5 12H21"/></svg>',
+    branch: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10M18 9c0 5-6 4-11.5 8.5"/></svg>',
+    tag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>',
+    release: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>',
+    public: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
+  };
+  FEED_ICONS.fork = FEED_ICONS.branch;
+  FEED_ICONS.update = FEED_ICONS.push;
+
+  function renderFeed() {
+    const list = $('#feed');
+    const note = $('#feed-note');
+    const all = `<a class="link" href="https://github.com/${esc(D.github)}" ${ext}>${esc(t('feed.all'))}${ICONS.arrow}</a>`;
+    if (gh.state !== 'ok' || !gh.items.length) {
+      list.innerHTML = '';
+      const key = gh.state === 'checking' ? 'feed.loading' : gh.state === 'error' ? 'feed.error' : 'feed.empty';
+      note.innerHTML = `${esc(t(key))} ${gh.state === 'checking' ? '' : all}`;
+      return;
+    }
+    list.innerHTML = gh.items.map((x) => {
+      const sub = x.from ? fill(t('feed.forkOf'), { repo: x.from }) : x.desc;
+      return `
+        <li class="feed__item" data-kind="${x.kind}">
+          <span class="feed__icon">${FEED_ICONS[x.kind] || FEED_ICONS.push}</span>
+          <div class="feed__body">
+            <a class="feed__text" href="${esc(x.url)}" ${ext}>${esc(itemText(x))}</a>
+            ${sub ? `<p class="feed__sub">${esc(sub)}</p>` : ''}
+            <p class="feed__meta"><span class="feed__repo">${esc(repoName(x))}</span><time datetime="${new Date(x.at).toISOString()}">${esc(ago(x.at))}</time></p>
+          </div>
+        </li>`;
+    }).join('');
+    note.innerHTML = all;
+  }
+
+  /* ------------------------------------------------------- "Right now" card */
+  function renderCard() {
+    const now = D.now[0];
+    const push = gh.items.find((x) => x.kind === 'push');
+    let commit = esc(t(gh.state === 'checking' ? 'card.loading' : 'card.none'));
+    if (push) {
+      commit = `<a href="${esc(push.url)}" ${ext}>${esc(repoName(push))}</a><span class="now-card__sub">${esc(ago(push.at))}</span>`;
+    } else if (gh.state === 'ok') {
+      commit = esc(t('feed.empty'));
+    }
+    const rows = [
+      ['time', 'card.time', `<span id="card-clock">${esc(clock(Date.now(), { timeZone: D.timeZone }))}</span><span class="now-card__sub">GMT+3</span>`],
+      ['working', 'card.working', now ? `<a href="${esc(now.url)}" ${ext}>${esc(L(now.short || now.title))}</a>` : '—'],
+      ['commit', 'card.commit', commit],
+      ['lab', 'card.lab', `<span class="dot" data-state="${labLevel()}"></span>${esc(labLine())}`]
+    ];
+    $('#now-rows').innerHTML = rows.map(([id, key, value]) => `
+      <div class="now-card__row" data-row="${id}"><dt>${esc(t(key))}</dt><dd>${value}</dd></div>`).join('');
+  }
+
+  function tickClock() {
+    const opts = { timeZone: D.timeZone };
+    $('#clock').textContent = new Date().toLocaleDateString(locale(), Object.assign({ weekday: 'long', day: 'numeric', month: 'long' }, opts));
+    const el = $('#card-clock');
+    if (el) el.textContent = clock(Date.now(), opts);
+  }
+
+  /* ------------------------------------------------------------ now & links */
+  function renderNow() {
+    $('#now-list').innerHTML = D.now.map((n) => `
+      <li class="now-item">
+        <a class="now-item__title" href="${esc(n.url)}" ${ext}>${esc(L(n.title))}</a>
+        <p>${esc(L(n.text))}</p>
+      </li>`).join('');
+  }
+
   function siteCard(id) {
     const site = D.sites[id];
     const target = site.kind === 'external' ? ` ${ext}` : '';
-    let badge = '';
-    if (site.badge === 'cv') badge = `<span class="site__badge site__badge--accent">${esc(t('badge.cv'))}</span>`;
-    if (site.badge === 'private') badge = `<span class="site__badge">${ICONS.lock}${esc(t('badge.private'))}</span>`;
-    const tags = (site.tags || []).map((x) => `<li class="tag">${esc(L(x))}</li>`).join('');
+    const badge = site.private ? `<span class="site__badge">${ICONS.lock}${esc(t('badge.private'))}</span>` : '';
     const state = site.kind === 'hosted'
       ? `<span class="state" data-state-for="${id}"></span>`
       : `<span class="state state--static">${esc(t(site.kind === 'pages' ? 'kind.pages' : 'kind.external'))}</span>`;
-
     return `
       <article class="site${site.featured ? ' site--featured' : ''}${badge ? ' site--badged' : ''}">
         <div class="site__head">
@@ -290,25 +436,19 @@
           ${badge}
         </div>
         <p class="site__desc">${esc(L(site.desc))}</p>
-        ${tags ? `<ul class="tags">${tags}</ul>` : ''}
         <div class="site__foot">
           ${state}
-          <span class="site__go">${esc(t(site.badge === 'private' ? 'card.signIn' : 'card.open'))}${ICONS.arrow}</span>
+          <span class="site__go">${esc(t(site.private ? 'site.signIn' : 'site.open'))}${ICONS.arrow}</span>
         </div>
       </article>`;
   }
 
-  function renderSystems() {
+  function renderLinks() {
     $('#groups').innerHTML = D.groups.map((g) => `
       <div class="group">
         <h3 class="group__title">${esc(L(g.title))}</h3>
         <div class="grid grid--sites">${g.sites.map(siteCard).join('')}</div>
       </div>`).join('');
-  }
-
-  function renderLab() {
-    $('#flow').innerHTML = D.flow.map((f) => `<li>${esc(L(f))}</li>`).join('');
-    $('#stack').innerHTML = D.stack.map((s) => `<li class="tag">${esc(s)}</li>`).join('');
   }
 
   /* --------------------------------------------------------------- navigation */
@@ -377,16 +517,20 @@
   /* -------------------------------------------------------------------- boot */
   function render() {
     applyStatic();
-    renderMap();
-    renderSystems();
+    renderHero();
+    renderNow();
+    renderLinks();
+    renderFeed();
     renderLab();
-    renderLive();
+    tickClock();
   }
 
   $('#year').textContent = String(new Date().getFullYear());
   render();
   setupNav();
   setupControls();
-  loadStatus();
-  setInterval(() => { if (document.visibilityState === 'visible') loadStatus(); }, 60000);
+  loadLab();
+  loadFeed();
+  setInterval(tickClock, 15000);
+  setInterval(() => { if (document.visibilityState === 'visible') loadLab(); }, 60000);
 })();
