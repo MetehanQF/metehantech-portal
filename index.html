@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MetehanTech — Projects, Systems &amp; Experiments</title>
+  <meta name="description" content="MetehanTech is Metehan Öztürk's engineering hub: the portfolio, live self-hosted systems and every service under metehantech.com.">
+  <meta name="author" content="Metehan Öztürk">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f8f7fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0a10" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://metehantech.com/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://metehantech.com/">
+  <meta property="og:title" content="MetehanTech — Projects, Systems &amp; Experiments">
+  <meta property="og:description" content="The hub for Metehan Öztürk's work in electronics, embedded systems, automation and software.">
+  <meta property="og:image" content="https://metehantech.com/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/icons/apple-touch-icon.png">
+
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <script>
+    // Apply a saved or requested theme before first paint to avoid a flash.
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js');
+      var theme = new URLSearchParams(location.search).get('theme');
+      if (theme !== 'light' && theme !== 'dark') {
+        try { theme = localStorage.getItem('theme'); } catch (e) { theme = null; }
+      }
+      if (theme === 'light' || theme === 'dark') root.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="nav" id="nav">
+    <div class="container nav__inner">
+      <a class="brand" href="#top" aria-label="MetehanTech">
+        <img src="assets/img/logo.webp" alt="" width="34" height="34">
+        <span>MetehanTech</span>
+      </a>
+
+      <nav class="nav__links" id="nav-links" data-i18n-attr="aria-label:nav.primary" aria-label="Primary">
+        <a href="#systems" data-i18n="nav.systems">Systems</a>
+        <a href="#lab" data-i18n="nav.lab">Lab</a>
+        <a href="#about" data-i18n="nav.about">About</a>
+        <a class="nav__out" data-site="portfolio" href="https://portfolio.metehantech.com/">
+          <span data-i18n="nav.portfolio">Portfolio</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </a>
+      </nav>
+
+      <div class="nav__actions">
+        <div class="seg" role="group" data-i18n-attr="aria-label:lang.label" aria-label="Language">
+          <button type="button" data-lang="tr" aria-pressed="false" lang="tr">TR</button>
+          <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+        </div>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch to dark theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+        <button type="button" class="icon-btn nav__menu" id="menu-toggle" aria-expanded="false" aria-controls="nav-links" data-i18n-attr="aria-label:nav.menu" aria-label="Menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="container hero__grid">
+        <div class="hero__text">
+          <p class="kicker" data-i18n="hero.eyebrow">MetehanTech Portal</p>
+          <h1 class="hero__title" data-i18n="hero.title">Everything I build, in one place.</h1>
+          <p class="hero__lead" data-i18n="hero.lead">MetehanTech is the hub for my work in electronics, embedded systems, automation and software — my portfolio, live systems and the services running on my own hardware.</p>
+          <div class="hero__cta">
+            <a class="btn btn--primary" data-site="portfolio" href="https://portfolio.metehantech.com/">
+              <span data-i18n="hero.ctaPortfolio">Open the portfolio</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+            <a class="btn" href="#systems">
+              <span data-i18n="hero.ctaSystems">Browse systems</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></svg>
+            </a>
+          </div>
+          <a class="pill" id="status-pill" href="#lab" data-state="checking">
+            <span class="pill__dot" aria-hidden="true"></span>
+            <span id="status-pill-text" data-i18n="status.checking">Checking lab status…</span>
+          </a>
+        </div>
+
+        <div class="hero__visual">
+          <figure class="map">
+            <figcaption class="map__bar">
+              <span data-i18n="map.title">System map</span>
+              <span class="map__live" id="map-live">—</span>
+            </figcaption>
+            <div id="map"></div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Systems -->
+    <section class="section" id="systems">
+      <div class="container">
+        <div class="section__head">
+          <p class="kicker" data-i18n="systems.kicker">01 — Systems</p>
+          <h2 class="section__title" data-i18n="systems.title">Where to?</h2>
+          <p class="section__sub" data-i18n="systems.sub">Each one lives on its own subdomain.</p>
+        </div>
+        <div class="groups" id="groups"></div>
+      </div>
+    </section>
+
+    <!-- Lab -->
+    <section class="section section--alt" id="lab">
+      <div class="container">
+        <div class="section__head">
+          <p class="kicker" data-i18n="lab.kicker">02 — Lab</p>
+          <h2 class="section__title" data-i18n="lab.title">What runs behind the scenes</h2>
+          <p class="section__sub" data-i18n="lab.sub">A Raspberry Pi 5 and an old PC run these services around the clock.</p>
+        </div>
+        <div class="lab">
+          <div class="panel">
+            <div class="readouts" id="readouts"></div>
+            <h3 class="panel__title" data-i18n="lab.services">Monitored services</h3>
+            <ul class="services" id="services"></ul>
+            <p class="panel__note" id="lab-note" hidden></p>
+          </div>
+          <div class="panel">
+            <h3 class="panel__title" data-i18n="lab.how">How it is wired</h3>
+            <ol class="flow" id="flow"></ol>
+            <h3 class="panel__title" data-i18n="lab.stack">Stack</h3>
+            <ul class="tags" id="stack"></ul>
+            <a class="btn panel__cta" data-site="status" href="https://status.metehantech.com/">
+              <span data-i18n="lab.openControl">Open Control Center</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="about">
+          <img class="avatar" src="assets/img/avatar.webp" alt="Metehan Öztürk" width="96" height="96">
+          <div class="about__body">
+            <p class="kicker" data-i18n="about.kicker">03 — About</p>
+            <h2 class="section__title" data-i18n="about.title">What is MetehanTech?</h2>
+            <p class="about__text" data-i18n="about.text">I'm Metehan Öztürk, an Electrical &amp; Electronics Engineering student in İstanbul.</p>
+            <ul class="focus-list" id="focus-list"></ul>
+            <div class="about__cta">
+              <a class="btn btn--primary" data-site="portfolio" href="https://portfolio.metehantech.com/">
+                <span data-i18n="hero.ctaPortfolio">Open the portfolio</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+              </a>
+              <a class="btn" id="contact-link" href="https://portfolio.metehantech.com/#contact">
+                <span data-i18n="about.contact">Get in touch</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p>© <span id="year">2026</span> MetehanTech · Metehan Öztürk</p>
+      <p>
+        <a href="https://status.metehantech.com/" data-i18n="footer.status">System status</a>
+        ·
+        <a href="https://github.com/MetehanQF/metehantech-portal" data-i18n="footer.source">Site source</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
